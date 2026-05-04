@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velvet — Салон красоты</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .serif { font-family: 'Playfair Display', serif; }
+        .velvet-gradient { background: linear-gradient(135deg, #1a0a2e 0%, #3d1f5c 50%, #6b3fa0 100%); }
+        .gold { color: #d4a574; }
+        .gold-bg { background-color: #d4a574; }
+        .gold-border { border-color: #d4a574; }
+        .modal { display: none; }
+        .modal.active { display: flex; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .slot-btn:hover { background-color: #d4a574; color: white; }
+        .slot-btn.selected { background-color: #6b3fa0; color: white; border-color: #6b3fa0; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-confirmed { background: #d1fae5; color: #065f46; }
+        .status-completed { background: #dbeafe; color: #1e40af; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+<nav class="velvet-gradient text-white sticky top-0 z-50 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+        <a href="#" onclick="showPage('home')" class="serif text-2xl font-bold tracking-wider">
+            ✦ <span class="gold">Velvet</span>
+        </a>
+        <div class="flex items-center gap-4">
+            <button onclick="showPage('home')" class="hover:text-yellow-200 transition">Главная</button>
+            <button onclick="showPage('services')" class="hover:text-yellow-200 transition">Услуги</button>
+            <div id="nav-auth" class="flex gap-3">
+                <button onclick="openModal('login')" class="px-4 py-1 border border-yellow-200 rounded-full hover:bg-white hover:text-purple-900 transition">Войти</button>
+                <button onclick="openModal('register')" class="px-4 py-1 gold-bg text-purple-900 rounded-full font-medium hover:opacity-90 transition">Регистрация</button>
+            </div>
+            <div id="nav-user" class="hidden flex items-center gap-3">
+                <span id="nav-user-name" class="text-yellow-200"></span>
+                <button onclick="showPage('dashboard')" class="px-3 py-1 border border-yellow-200 rounded-full hover:bg-white hover:text-purple-900 transition">Мой кабинет</button>
+                <button onclick="apiLogout()" class="px-3 py-1 rounded-full hover:bg-red-500 transition">Выход</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div id="page-home" class="page">
+    <header class="velvet-gradient text-white py-24 text-center">
+        <h1 class="text-5xl md:text-6xl font-bold mb-4">Салон красоты <span class="gold">Velvet</span></h1>
+        <p class="text-xl text-purple-200 mb-8 max-w-2xl mx-auto px-4">Профессиональный уход за вашей внешностью. Запишитесь онлайн в один клик.</p>
+        <button onclick="showPage('services')" class="px-8 py-3 gold-bg text-purple-900 rounded-full font-semibold text-lg hover:opacity-90 transition shadow-lg">
+            Записаться онлайн
+        </button>
+    </header>
+    <section class="max-w-6xl mx-auto px-4 py-16">
+        <h2 class="text-3xl text-center mb-12 serif">Наши направления</h2>
+        <div class="grid md:grid-cols-4 gap-6">
+            <div class="bg-white rounded-2xl shadow p-6 text-center hover:shadow-lg transition cursor-pointer" onclick="showPage('services'); filterServices('hair')">
+                <div class="text-4xl mb-3">💇‍♀️</div>
+                <h3 class="text-xl font-semibold mb-2">Парикмахерские услуги</h3>
+                <p class="text-gray-500 text-sm">Стрижки, окрашивание, укладки</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow p-6 text-center hover:shadow-lg transition cursor-pointer" onclick="showPage('services'); filterServices('nails')">
+                <div class="text-4xl mb-3">💅</div>
+                <h3 class="text-xl font-semibold mb-2">Ногтевой сервис</h3>
+                <p class="text-gray-500 text-sm">Маникюр, педикюр, покрытие</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow p-6 text-center hover:shadow-lg transition cursor-pointer" onclick="showPage('services'); filterServices('cosmetics')">
+                <div class="text-4xl mb-3">✨</div>
+                <h3 class="text-xl font-semibold mb-2">Косметология</h3>
+                <p class="text-gray-500 text-sm">Чистка, пилинг, уход</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow p-6 text-center hover:shadow-lg transition cursor-pointer" onclick="showPage('services'); filterServices('brows_lashes')">
+                <div class="text-4xl mb-3">👁️</div>
+                <h3 class="text-xl font-semibold mb-2">Брови и ресницы</h3>
+                <p class="text-gray-500 text-sm">Ламинирование, наращивание</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="page-services" class="page hidden">
+    <div class="max-w-6xl mx-auto px-4 py-10">
+        <h2 class="text-3xl mb-8 serif">Услуги и запись</h2>
+        <div class="flex flex-wrap gap-3 mb-8">
+            <button onclick="filterServices('all')" class="filter-btn px-4 py-2 rounded-full border border-purple-300 hover:bg-purple-100 transition bg-purple-100">Все</button>
+            <button onclick="filterServices('hair')" class="filter-btn px-4 py-2 rounded-full border border-purple-300 hover:bg-purple-100 transition">💇‍♀️ Волосы</button>
+            <button onclick="filterServices('nails')" class="filter-btn px-4 py-2 rounded-full border border-purple-300 hover:bg-purple-100 transition">💅 Ногти</button>
+            <button onclick="filterServices('cosmetics')" class="filter-btn px-4 py-2 rounded-full border border-purple-300 hover:bg-purple-100 transition">✨ Косметология</button>
+            <button onclick="filterServices('brows_lashes')" class="filter-btn px-4 py-2 rounded-full border border-purple-300 hover:bg-purple-100 transition">👁️ Брови/ресницы</button>
+        </div>
+        <div id="services-list" class="grid md:grid-cols-2 gap-4"></div>
+    </div>
+</div>
+
+<div id="modal-booking" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 fade-in max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-bold serif" id="booking-title">Запись на услугу</h3>
+            <button onclick="closeModal('booking')" class="text-2xl text-gray-400 hover:text-gray-600">&times;</button>
+        </div>
+        <div id="booking-step1">
+            <p class="text-gray-600 mb-4">Выберите мастера:</p>
+            <div id="booking-masters" class="space-y-2 mb-4"></div>
+        </div>
+        <div id="booking-step2" class="hidden">
+            <p class="text-gray-600 mb-2">Мастер: <span id="booking-master-name" class="font-semibold"></span></p>
+            <label class="block mb-2 text-sm font-medium">Дата:</label>
+            <input type="date" id="booking-date" class="w-full border rounded-lg px-3 py-2 mb-4" min="">
+            <p class="text-gray-600 mb-2">Доступное время:</p>
+            <div id="booking-slots" class="grid grid-cols-4 gap-2 mb-4"></div>
+        </div>
+        <div id="booking-confirm" class="hidden">
+            <div class="bg-purple-50 rounded-lg p-4 mb-4">
+                <p><strong>Услуга:</strong> <span id="conf-service"></span></p>
+                <p><strong>Мастер:</strong> <span id="conf-master"></span></p>
+                <p><strong>Дата:</strong> <span id="conf-date"></span></p>
+                <p><strong>Время:</strong> <span id="conf-time"></span></p>
+                <p><strong>Цена:</strong> <span id="conf-price"></span> ₽</p>
+            </div>
+            <button onclick="confirmBooking()" class="w-full py-3 gold-bg text-purple-900 rounded-lg font-semibold hover:opacity-90 transition">Подтвердить запись</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-login" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 fade-in">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-bold serif">Вход</h3>
+            <button onclick="closeModal('login')" class="text-2xl text-gray-400 hover:text-gray-600">&times;</button>
+        </div>
+        <form onsubmit="apiLogin(event)" class="space-y-4">
+            <input type="email" id="login-email" placeholder="Email" required class="w-full border rounded-lg px-3 py-2">
+            <input type="password" id="login-password" placeholder="Пароль" required class="w-full border rounded-lg px-3 py-2">
+            <button type="submit" class="w-full py-2 gold-bg text-purple-900 rounded-lg font-semibold hover:opacity-90">Войти</button>
+        </form>
+        <p id="login-error" class="text-red-500 text-sm mt-2 hidden"></p>
+        <p class="text-center text-sm text-gray-500 mt-4">Нет аккаунта? <a href="#" onclick="closeModal('login'); openModal('register')" class="text-purple-600 underline">Зарегистрируйтесь</a></p>
+    </div>
+</div>
+
+<div id="modal-register" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 fade-in">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-bold serif">Регистрация</h3>
+            <button onclick="closeModal('register')" class="text-2xl text-gray-400 hover:text-gray-600">&times;</button>
+        </div>
+        <form onsubmit="apiRegister(event)" class="space-y-4">
+            <input type="text" id="reg-name" placeholder="Имя" required class="w-full border rounded-lg px-3 py-2">
+            <input type="email" id="reg-email" placeholder="Email" required class="w-full border rounded-lg px-3 py-2">
+            <input type="tel" id="reg-phone" placeholder="Телефон" class="w-full border rounded-lg px-3 py-2">
+            <input type="password" id="reg-password" placeholder="Пароль" required minlength="4" class="w-full border rounded-lg px-3 py-2">
+            <button type="submit" class="w-full py-2 gold-bg text-purple-900 rounded-lg font-semibold hover:opacity-90">Зарегистрироваться</button>
+        </form>
+        <p id="reg-error" class="text-red-500 text-sm mt-2 hidden"></p>
+    </div>
+</div>
+
+<div id="page-dashboard" class="page hidden">
+    <div class="max-w-6xl mx-auto px-4 py-10">
+        <h2 class="text-3xl mb-6 serif" id="dashboard-title">Мой кабинет</h2>
+        <div id="dashboard-content"></div>
+    </div>
+</div>
+
+<div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg hidden fade-in z-50"></div>
+
+<script>
+let currentUser = null;
+let bookingData = { serviceId: null, masterId: null, date: null, time: null };
+const categoryNames = { hair: '💇‍♀️ Волосы', nails: '💅 Ногти', cosmetics: '✨ Косметология', brows_lashes: '👁️ Брови и ресницы' };
+const statusNames = { pending: 'Ожидает', confirmed: 'Подтверждена', completed: 'Выполнена', cancelled: 'Отменена' };
+
+function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+    document.getElementById(`page-${page}`).classList.remove('hidden');
+    if (page === 'services') loadServices();
+    if (page === 'dashboard') loadDashboard();
+    if (page === 'home' && currentUser) loadDashboard();
+}
+
+function openModal(name) {
+    document.getElementById(`modal-${name}`).classList.add('active');
+}
+function closeModal(name) {
+    document.getElementById(`modal-${name}`).classList.remove('active');
+    document.getElementById(`${name}-error`)?.classList.add('hidden');
+}
+
+function showToast(msg, error = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `fixed bottom-6 right-6 text-white px-6 py-3 rounded-lg shadow-lg fade-in z-50 ${error ? 'bg-red-600' : 'bg-green-600'}`;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 3000);
+}
+
+async function apiCall(url, method = 'GET', body = null) {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(url, opts);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ошибка');
+    return data;
+}
+
+async function checkAuth() {
+    try {
+        currentUser = await apiCall('/api/me');
+        document.getElementById('nav-auth').classList.add('hidden');
+        document.getElementById('nav-user').classList.remove('hidden');
+        document.getElementById('nav-user').classList.add('flex');
+        document.getElementById('nav-user-name').textContent = currentUser.name;
+    } catch { currentUser = null; }
+}
+
+async function apiLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+    try {
+        const data = await apiCall('/api/login', 'POST', { email, password });
+        currentUser = data.user;
+        closeModal('login');
+        document.getElementById('nav-auth').classList.add('hidden');
+        document.getElementById('nav-user').classList.remove('hidden');
+        document.getElementById('nav-user').classList.add('flex');
+        document.getElementById('nav-user-name').textContent = currentUser.name;
+        showToast('Добро пожаловать, ' + currentUser.name);
+    } catch (err) {
+        document.getElementById('login-error').textContent = err.message;
+        document.getElementById('login-error').classList.remove('hidden');
+    }
+}
+
+async function apiRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById('reg-name').value;
+    const email = document.getElementById('reg-email').value;
+    const phone = document.getElementById('reg-phone').value;
+    const password = document.getElementById('reg-password').value;
+    try {
+        const data = await apiCall('/api/register', 'POST', { name, email, phone, password });
+        currentUser = data.user;
+        closeModal('register');
+        document.getElementById('nav-auth').classList.add('hidden');
+        document.getElementById('nav-user').classList.remove('hidden');
+        document.getElementById('nav-user').classList.add('flex');
+        document.getElementById('nav-user-name').textContent = currentUser.name;
+        showToast('Регистрация успешна!');
+    } catch (err) {
+        document.getElementById('reg-error').textContent = err.message;
+        document.getElementById('reg-error').classList.remove('hidden');
+    }
+}
+
+async function apiLogout() {
+    await apiCall('/api/logout', 'POST');
+    currentUser = null;
+    document.getElementById('nav-auth').classList.remove('hidden');
+    document.getElementById('nav-user').classList.add('hidden');
+    document.getElementById('nav-user').classList.remove('flex');
+    showPage('home');
+    showToast('Вы вышли из аккаунта');
+}
+
+async function loadServices(cat = 'all') {
+    const url = cat === 'all' ? '/api/services' : `/api/services?category=${cat}`;
+    const services = await apiCall(url);
+    const container = document.getElementById('services-list');
+    container.innerHTML = services.map(s => `
+        <div class="bg-white rounded-xl shadow p-5 flex justify-between items-center hover:shadow-lg transition fade-in">
+            <div>
+                <span class="text-xs font-medium px-2 py-1 bg-purple-100 text-purple-700 rounded-full">${categoryNames[s.category] || s.category}</span>
+                <h4 class="text-lg font-semibold mt-2">${s.name}</h4>
+                <p class="text-gray-500 text-sm">${s.duration_min} мин</p>
+            </div>
+            <div class="text-right">
+                <p class="text-xl font-bold gold">${s.price.toLocaleString()} ₽</p>
+                <button onclick="openBooking(${s.id}, '${s.name}', ${s.price})" class="mt-2 px-4 py-2 gold-bg text-purple-900 rounded-lg font-medium hover:opacity-90 transition text-sm">Записаться</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterServices(cat) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('bg-purple-100'));
+    event.target.classList.add('bg-purple-100');
+    loadServices(cat);
+}
+
+async function openBooking(serviceId, serviceName, price) {
+    if (!currentUser) { openModal('login'); showToast('Войдите, чтобы записаться', true); return; }
+    bookingData = { serviceId, masterId: null, date: null, time: null, serviceName, price };
+    document.getElementById('booking-title').textContent = serviceName;
+    document.getElementById('booking-step1').classList.remove('hidden');
+    document.getElementById('booking-step2').classList.add('hidden');
+    document.getElementById('booking-confirm').classList.add('hidden');
+
+    const masters = await apiCall(`/api/masters/${serviceId}`);
+    const container = document.getElementById('booking-masters');
+    container.innerHTML = masters.map(m => `
+        <button onclick="selectMaster(${m.id}, '${m.name}')" class="w-full text-left px-4 py-3 border rounded-lg hover:bg-purple-50 transition">
+            <span class="font-semibold">${m.name}</span>
+        </button>
+    `).join('');
+    openModal('booking');
+}
+
+async function selectMaster(masterId, masterName) {
+    bookingData.masterId = masterId;
+    document.getElementById('booking-step1').classList.add('hidden');
+    document.getElementById('booking-step2').classList.remove('hidden');
+    document.getElementById('booking-master-name').textContent = masterName;
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('booking-date').min = today;
+    document.getElementById('booking-date').value = '';
+    document.getElementById('booking-slots').innerHTML = '<p class="text-gray-400 col-span-4">Выберите дату</p>';
+    document.getElementById('booking-date').onchange = loadSlots;
+}
+
+async function loadSlots() {
+    const date = document.getElementById('booking-date').value;
+    if (!date) return;
+    bookingData.date = date;
+    const slots = await apiCall(`/api/slots?master_id=${bookingData.masterId}&date=${date}&service_id=${bookingData.serviceId}`);
+    const container = document.getElementById('booking-slots');
+    if (slots.length === 0) {
+        container.innerHTML = '<p class="text-gray-400 col-span-4">Нет свободных мест</p>';
+        return;
+    }
+    container.innerHTML = slots.map(s => `
+        <button onclick="selectSlot('${s}')" class="slot-btn border rounded-lg py-2 text-sm font-medium transition">${s}</button>
+    `).join('');
+}
+
+function selectSlot(time) {
+    bookingData.time = time;
+    document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+    event.target.classList.add('selected');
+    setTimeout(() => {
+        document.getElementById('booking-step2').classList.add('hidden');
+        document.getElementById('booking-confirm').classList.remove('hidden');
+        document.getElementById('conf-service').textContent = bookingData.serviceName;
+        document.getElementById('conf-master').textContent = document.getElementById('booking-master-name').textContent;
+        document.getElementById('conf-date').textContent = bookingData.date;
+        document.getElementById('conf-time').textContent = bookingData.time;
+        document.getElementById('conf-price').textContent = bookingData.price.toLocaleString();
+    }, 300);
+}
+
+async function confirmBooking() {
+    try {
+        await apiCall('/api/appointments', 'POST', {
+            master_id: bookingData.masterId,
+            service_id: bookingData.serviceId,
+            date: bookingData.date,
+            time_slot: bookingData.time
+        });
+        closeModal('booking');
+        showToast('✅ Запись создана!');
+    } catch (err) { showToast(err.message, true); }
+}
+
+async function loadDashboard() {
+    if (!currentUser) return;
+    const container = document.getElementById('dashboard-content');
+    document.getElementById('dashboard-title').textContent = currentUser.role === 'master' ? 'Панель мастера' : 'Мои записи';
+
+    const appts = await apiCall('/api/appointments');
+    if (appts.length === 0) {
+        container.innerHTML = '<p class="text-gray-500 text-center py-10">Записей пока нет</p>';
+        return;
+    }
+
+    let html = '<div class="space-y-3">';
+    appts.forEach(a => {
+        const other = currentUser.role === 'client' ? a.master?.name : a.client?.name;
+        html += `
+        <div class="bg-white rounded-xl shadow p-4 flex flex-wrap justify-between items-center gap-3 fade-in">
+            <div>
+                <p class="font-semibold">${a.service.name}</p>
+                <p class="text-sm text-gray-500">${a.date} в ${a.time_slot} · ${other || ''}</p>
+                <span class="inline-block mt-1 px-2 py-0.5 text-xs rounded-full status-${a.status}">${statusNames[a.status]}</span>
+            </div>
+            <div class="flex gap-2">
+                ${currentUser.role === 'client' && a.status === 'pending' ? `<button onclick="updateAppt(${a.id}, 'cancel')" class="px-3 py-1 text-sm border border-red-300 text-red-600 rounded-lg hover:bg-red-50">Отменить</button>` : ''}
+                ${currentUser.role === 'master' && a.status === 'pending' ? `<button onclick="updateAppt(${a.id}, 'confirm')" class="px-3 py-1 text-sm bg-green-500 text-white rounded-lg hover:bg-green-600">Подтвердить</button>` : ''}
+                ${currentUser.role === 'master' && (a.status === 'confirmed' || a.status === 'pending') ? `<button onclick="updateAppt(${a.id}, 'complete')" class="px-3 py-1 text-sm bg-blue-500 text-white rounded-lg hover:bg-blue-600">Завершить</button>` : ''}
+            </div>
+        </div>`;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+async function updateAppt(id, action) {
+    try {
+        await apiCall(`/api/appointments/${id}`, 'PUT', { action });
+        showToast('Статус обновлён');
+        loadDashboard();
+    } catch (err) { showToast(err.message, true); }
+}
+
+checkAuth();
+</script>
+</body>
+</html>
